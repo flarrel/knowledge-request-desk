@@ -27,6 +27,7 @@ def test_frontend_health_and_auth(desk):
         assert client.get("/static/desk.js").is_success
         assert client.get("/static/desk.css").is_success
         assert client.get("/api/health").json() == {"status": "ok"}
+        assert client.get("/api/health", headers={"Host": "unrecognized.test"}).status_code == 400
         assert client.get("/openapi.json").json()["info"]["title"] == "Knowledge Request Desk"
         assert client.get("/api/requests").status_code == 401
         assert submit(client, " ", headers=BIRCH).status_code == 422
@@ -34,7 +35,7 @@ def test_frontend_health_and_auth(desk):
 
 
 def test_grounded_answer_and_request_replay(desk):
-    client, model, _ = desk([("search_runbooks", {}), ("cite_runbook", {"source_id": "logs"})])
+    client, model, _ = desk([{"kind": "runbook_rule", "source_id": "logs", "quote": "14 calendar days"}])
     with client:
         first = submit(client, "How long are searchable application logs retained?")
         replay = submit(client, "How long are searchable application logs retained?")
@@ -44,7 +45,8 @@ def test_grounded_answer_and_request_replay(desk):
     assert conflict.status_code == 409
     assert first.json()["sources"][0]["id"] == "logs"
     assert first.json()["answer"] == first.json()["sources"][0]["text"]
-    assert model.menus == [["search_runbooks", "latest_release", "decline"], ["cite_runbook", "decline"]]
+    assert len(model.schemas) == 1
+    assert "logs" in model.schemas[0]["properties"]["source_id"]["enum"]
 
 
 def test_model_chooses_release_and_only_returns_validated_metadata(desk):
@@ -99,6 +101,21 @@ def test_temporary_model_failure_can_retry_the_same_event(desk):
     assert retried.json()["status"] == "queued"
 
 
+@pytest.mark.parametrize("question", [
+    "How many machines are currently available?",
+    "Who was troubleshooting the connection yesterday?",
+    "Can you give me the system operator's phone number?",
+    "Di mana nomor telepon operator?",
+])
+def test_requests_for_live_records_are_referred_before_model_use(desk, question):
+    client, model, _ = desk([])
+    with client:
+        result = submit(client, question).json()
+    assert result["status"] == "needs_review"
+    assert result["sources"] == []
+    assert not model.menus and not model.schemas
+
+
 def test_concurrent_events_get_one_worker_and_one_ticket(desk):
     _, _, store = desk([])
     with ThreadPoolExecutor(max_workers=8) as workers:
@@ -123,22 +140,30 @@ def test_expired_worker_cannot_overwrite_recovered_event(desk, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "responses",
+    "query,responses",
     [
-        [("route_request", {"category": "access"})],
-        [("unknown_tool", {})],
-        [("latest_release", {"package": "unlisted"})],
-        [("latest_release", {"package": "fastapi", "unexpected": True})],
-        [("search_runbooks", {}), ("cite_runbook", {"source_id": "cedar-escalation"})],
-        [("search_runbooks", {}), ("cite_runbook", {"source_id": "made-up"})],
-        [("search_runbooks", {}), ("route_request", {"category": "incident"})],
-        [("search_runbooks", {}), ("cite_runbook", {"source_id": 17})],
+        ("FastAPI question", [
+            ("route_request", {"category": "access"}),
+            {"kind": "needs_other_data", "source_id": "NO_SOURCE", "quote": ""},
+        ]),
+        ("FastAPI question", [("unknown_tool", {}), {"kind": "needs_other_data", "source_id": "NO_SOURCE", "quote": ""}]),
+        ("FastAPI release", [("latest_release", {"package": "unlisted"})]),
+        ("FastAPI release", [("latest_release", {"package": "qdrant"})]),
+        ("FastAPI release", [("latest_release", {"package": "fastapi", "unexpected": True})]),
+        ("Reporting policy", [{"kind": "runbook_rule", "source_id": "cedar-escalation", "quote": "CEDAR-PAPER-28"}]),
+        ("Reporting policy", [{"kind": "runbook_rule", "source_id": "made-up", "quote": "Cite this"}]),
+        ("How long do we keep logs?", [{"kind": "runbook_rule", "source_id": "logs", "quote": "20 years"}]),
+        ("Reporting policy", [{"kind": "runbook_rule", "source_id": "logs", "quote": ""}]),
+        ("Reporting policy", [{"kind": "runbook_rule", "source_id": 17, "quote": "calendar days"}]),
+        ("How many employee logins last week?", [
+            {"kind": "needs_other_data", "source_id": "logs", "quote": "14 calendar days"},
+        ]),
     ],
 )
-def test_unauthorized_or_invalid_model_decisions_cannot_create_a_ticket_or_source(desk, responses):
+def test_unauthorized_or_invalid_model_decisions_cannot_create_a_ticket_or_source(desk, query, responses):
     client, _, _ = desk(responses)
     with client:
-        result = submit(client, "Help with a reporting policy").json()
+        result = submit(client, query).json()
     assert result["status"] == "needs_review"
     assert result["sources"] == []
     assert "ticket_id" not in result

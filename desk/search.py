@@ -145,6 +145,21 @@ class RunbookIndex:
         visible = [item for item in self.passages.values() if item.team in ("shared", team)]
         if mode == "keyword":
             return [self.passages[item] for item in keyword_scores(question, visible)[:limit]]
+        matches = self.semantic_matches(question, team, max(10, limit))
+        if mode == "semantic":
+            return [passage for passage, _ in matches[:limit]]
+        dense = [passage.id for passage, _ in matches]
+
+        # Reciprocal rank fusion compares the two rankings without treating scores as comparable.
+        fused: Counter[str] = Counter()
+        for ranking, weight in ((dense, 2.0), (keyword_scores(question, visible)[:10], 1.0)):
+            for rank, item in enumerate(ranking, start=1):
+                fused[item] += weight / (10 + rank)
+        return [self.passages[item] for item, _ in fused.most_common(limit)]
+
+    def semantic_matches(
+        self, question: str, team: Team, limit: int = 5
+    ) -> list[tuple[Passage, float]]:
         with self.lock:
             vector = self.embedder.encode([question], query=True)[0]
             results = self.client.query_points(
@@ -153,19 +168,13 @@ class RunbookIndex:
                 query_filter=models.Filter(
                     must=[models.FieldCondition(key="team", match=models.MatchAny(any=["shared", team]))]
                 ),
-                limit=max(10, limit),
+                limit=limit,
                 with_payload=True,
             ).points
-        dense = [str(point.payload["source"]) for point in results if point.payload]
-        if mode == "semantic":
-            return [self.passages[item] for item in dense[:limit]]
-
-        # Reciprocal rank fusion compares the two rankings without treating scores as comparable.
-        fused: Counter[str] = Counter()
-        for ranking, weight in ((dense, 2.0), (keyword_scores(question, visible)[:10], 1.0)):
-            for rank, item in enumerate(ranking, start=1):
-                fused[item] += weight / (10 + rank)
-        return [self.passages[item] for item, _ in fused.most_common(limit)]
+        return [
+            (self.passages[str(point.payload["source"])], point.score)
+            for point in results if point.payload
+        ]
 
     def close(self) -> None:
         self.client.close()

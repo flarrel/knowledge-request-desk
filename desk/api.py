@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, StringConstraints
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from desk.agent import Decision, DeskAgent, Intent, ReleaseLookup, local_model
 from desk.search import E5, RunbookIndex, Team
@@ -93,6 +94,7 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
                 yield
 
     app = FastAPI(title="Knowledge Request Desk", lifespan=lifespan)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     @app.get("/", include_in_schema=False)

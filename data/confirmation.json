@@ -1,0 +1,20 @@
+{
+  "answerable": [
+    ["password-reset", "How do I get another password reset email when the previous one has expired?", "self-service portal"],
+    ["offboarding", "At which point should a departing employee lose interactive access?", "recorded departure time"],
+    ["vpn", "Di mana perbarui sertifikat perangkat yang diperlukan untuk akses jarak jauh?", "device management portal"],
+    ["restore", "Which details should I include when I ask the desk to recover a file?", "full path and the last known good date"],
+    ["dependencies", "Which evidence from the library maintainers should go into a dependency upgrade ticket?", "upstream release link"],
+    ["monitoring", "Ke mana diteruskan peringatan kalau monitor belum ada pemilik?", "platform operations queue"],
+    ["dns", "How long should the DNS cache be set to just before changing a record?", "300 seconds"],
+    ["ownership", "What must the new service owner do to accept the transfer?", "confirms the new assignment"]
+  ],
+  "unanswerable": [
+    "How many requests did the platform operations queue receive yesterday?",
+    "Apa nomor telepon penanggung jawab portal perangkat?",
+    "Which private key is installed on the service certificate?",
+    "How much is the allowance for a lost parking card?",
+    "Berapa jumlah kursi di ruang pelatihan?",
+    "How many test devices are in stock currently?"
+  ]
+}

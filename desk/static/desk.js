@@ -46,9 +46,7 @@ function show(item) {
     if (source.url) {
       const link = element("a", "Open release");
       link.href = source.url;
-      reference.append(element("p", source.text), link);
-    } else {
-      reference.append(element("p", source.text));
+      reference.append(link);
     }
     result.append(reference);
   }

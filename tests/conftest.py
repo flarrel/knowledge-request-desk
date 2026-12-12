@@ -23,8 +23,9 @@ class TestEmbedder:
         vectors = []
         for text in texts:
             vector = [0.0] * self.size
+            vector[-1] = 20.0
             for token in WORDS.findall(text.casefold()):
-                slot = int.from_bytes(hashlib.blake2b(token.encode(), digest_size=4).digest(), "big") % self.size
+                slot = int.from_bytes(hashlib.blake2b(token.encode(), digest_size=4).digest(), "big") % (self.size - 1)
                 vector[slot] += 1.0
             vectors.append(vector)
         return vectors
@@ -34,15 +35,26 @@ class ScriptedModel:
     def __init__(self, calls):
         self.calls = deque(calls)
         self.menus = []
+        self.schemas = []
+        self.structured = False
 
     def bind_tools(self, tools, *, tool_choice):
         self.menus.append([tool.name for tool in tools])
+        self.structured = False
+        return self
+
+    def with_structured_output(self, schema, *, method, strict):
+        assert method == "json_schema" and strict
+        self.schemas.append(schema)
+        self.structured = True
         return self
 
     def invoke(self, messages):
         call = self.calls.popleft()
         if isinstance(call, Exception):
             raise call
+        if self.structured:
+            return call
         return AIMessage(content="", tool_calls=[
             {"id": "simulated-call", "name": call[0], "args": call[1], "type": "tool_call"}
         ])
@@ -70,7 +82,7 @@ def desk(tmp_path, index):
         upstream = httpx.Client(transport=httpx.MockTransport(respond))
         clients.append(upstream)
         agent = DeskAgent(model, index, ReleaseLookup(upstream))
-        return TestClient(create_app(Runtime(agent, store))), model, store
+        return TestClient(create_app(Runtime(agent, store)), base_url="http://127.0.0.1"), model, store
 
     yield make
     for client in clients:

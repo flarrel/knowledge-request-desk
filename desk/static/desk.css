@@ -38,6 +38,7 @@ button:hover:not(:disabled) { background: #e6f2ee; }
 #result p { margin-top: .75rem; overflow-wrap: anywhere; }
 #result .reference { border-left: 3px solid var(--line); margin-top: 1rem; padding-left: .75rem; }
 a { color: var(--accent); }
+.reference a { display: block; }
 .queue { margin-top: 1rem; }
 .queue ul { list-style: none; padding: 0; margin: 0; }
 .queue li + li { margin-top: .4rem; }
