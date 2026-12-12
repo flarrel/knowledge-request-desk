@@ -1,0 +1,11 @@
+fastapi==0.116.1
+httpx==0.28.1
+langchain-core==0.3.79
+langchain-openai==0.3.35
+langchain-anthropic==0.3.22
+numpy==2.2.6
+onnxruntime==1.23.2
+pytest==8.4.2
+qdrant-client==1.15.1
+tokenizers==0.22.1
+uvicorn==0.35.0
