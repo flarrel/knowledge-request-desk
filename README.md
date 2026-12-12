@@ -30,4 +30,4 @@ The runbooks, demo accounts, and ticket queue are sample data for a local servic
 .venv/bin/python -m desk.evaluate
 ```
 
-Keep the desk running for the evaluation. The evaluator compares keyword, semantic, and hybrid search, then checks the local agent's answer and citation on the same questions. It also tests questions that the runbooks cannot answer. The machine-readable results go to `.local/evaluation.json`.
+Keep the desk running for the evaluation. The evaluator compares keyword, semantic, and hybrid search, then checks the local agent's answer and citation on the same questions. It also tests questions that the runbooks cannot answer. The machine-readable results go to `.local/evaluation.json`. See the [evaluation results](docs/evaluation.md) for the benchmark and confirmation run.
