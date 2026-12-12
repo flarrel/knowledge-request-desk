@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowledge Request Desk</title>
+  <link rel="stylesheet" href="/static/desk.css">
+  <script src="/static/desk.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="shell header">
+      <h1>Knowledge Request Desk</h1>
+      <label class="account">Demo account
+        <select id="account">
+          <option value="demo-birch-desk">Birch · Support desk</option>
+          <option value="demo-birch-approver">Birch · Approver</option>
+          <option value="demo-cedar-desk">Cedar · Support desk</option>
+          <option value="demo-cedar-approver">Cedar · Approver</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="workspace">
+      <section class="panel">
+        <h2>New request</h2>
+        <form id="intake">
+          <label for="intent">Request type</label>
+          <select id="intent">
+            <option value="question">Ask a question</option>
+            <option value="request">File a support ticket</option>
+          </select>
+          <label for="message">Message</label>
+          <textarea id="message" maxlength="800" rows="5" required></textarea>
+          <button class="primary" id="submit">Send request</button>
+        </form>
+        <div class="examples" aria-label="Sample requests">
+          <button type="button" data-intent="question" data-message="How long do we keep searchable application logs?">Log retention</button>
+          <button type="button" data-intent="question" data-message="What is the latest upstream release of FastAPI?">Release lookup</button>
+          <button type="button" data-intent="request" data-message="Please grant me editor access to the reporting application.">Access request</button>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Result</h2>
+        <div id="result" aria-live="polite" aria-atomic="true">
+          <p class="muted">Submit a request or open one from the queue.</p>
+        </div>
+      </section>
+    </div>
+    <section class="panel queue">
+      <h2>Team queue</h2>
+      <ul id="queue"></ul>
+    </section>
+  </main>
+</body>
+</html>
