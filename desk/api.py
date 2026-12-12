@@ -40,7 +40,7 @@ ACTORS = {
 def actor(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]) -> Actor:
     identity = ACTORS.get(credentials.credentials) if credentials else None
     if identity is None:
-        raise HTTPException(401, "Use one of the local demo accounts.", headers={"WWW-Authenticate": "Bearer"})
+        raise HTTPException(401, "Use a configured local account.", headers={"WWW-Authenticate": "Bearer"})
     return identity
 
 

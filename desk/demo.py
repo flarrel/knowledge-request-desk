@@ -8,7 +8,7 @@ APPROVER = {"Authorization": "Bearer demo-birch-approver"}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run three sample requests against the local desk.")
+    parser = argparse.ArgumentParser(description="Check runbook search, release lookup, and ticket approval.")
     parser.add_argument("--url", default="http://127.0.0.1:38765")
     options = parser.parse_args()
     with httpx.Client(base_url=options.url, timeout=40) as client:

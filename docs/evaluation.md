@@ -1,5 +1,7 @@
 # Local evaluation
 
+Benchmark and workflow checks ran on 12 December 2026.
+
 The desk indexes 22 sample runbooks. The main test set has 40 questions with expected sources and facts, plus 12 questions the runbooks cannot answer. It includes English and Indonesian questions. A second set adds eight answerable questions and six with no answer in the runbooks.
 
 ## Retrieval
@@ -14,7 +16,7 @@ The desk uses semantic search. It ranked the correct runbook first more often on
 
 ## Answers and refusals
 
-An answer counted as correct when it included the expected fact and cited the expected runbook. The first version found the correct runbooks but often failed to return a usable citation. A second version checked quotes but sometimes returned a genuine excerpt about the wrong topic. The final version verifies the selected quote against the runbook, requires a top similarity score of at least 0.76, and refers questions that need live records or private details for review.
+An answer counted as correct when it included the expected fact and cited the expected runbook. The first run found the correct runbooks but often failed to return a usable citation. The next run checked quotes but sometimes returned an excerpt about the wrong topic. The final check used exact quotes, a minimum similarity score of 0.76, and a review path for questions that need live records or private details.
 
 - On the main set, the desk answered 40 of 40 answerable questions correctly and declined all 12 unanswerable questions. This set was reused while adjusting the answer checks.
 - On the confirmation set, the desk answered 8 of 8 correctly and declined 5 of 6 unanswerable questions. It cited the MFA replacement runbook for a question about a lost parking card allowance. The passage was authentic and irrelevant to the question.
@@ -23,7 +25,7 @@ The confirmation run shows that exact quotations and a similarity threshold can 
 
 ## Workflow checks
 
-The local demo answered a policy question with its runbook, selected a live upstream release lookup, and created an access ticket that the team approver could review. All 32 automated tests passed. They include team access checks, invalid tool results, duplicate requests, retry after a temporary failure, and OpenAI and Claude tool calls against simulated API responses.
+The workflow check answered a policy question with a runbook citation, retrieved a release from the public GitHub API, and took an access ticket through team approval. All 32 automated tests passed. They cover team access, invalid tool results, duplicate requests, retries after temporary failures, and OpenAI and Claude adapters tested with fixture responses.
 
 With the local desk running, use these commands to rerun both sets.
 
